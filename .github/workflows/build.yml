@@ -1,0 +1,38 @@
+name: Build reVC-Wii
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkitppc:latest
+    steps:
+      - name: Install tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git cmake
+          dkp-pacman -Sy --noconfirm --needed ppc-mpg123
+
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Build release DOL
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          mkdir -p sd/apps/reVC/data
+          touch sd/apps/reVC/data/gta_vc.dat
+          bash scripts/wii-release
+          rm sd/apps/reVC/data/gta_vc.dat
+          rmdir sd/apps/reVC/data 2>/dev/null || true
+          ls -la sd/apps/reVC
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: reVC-Wii-sd
+          path: sd/apps/reVC/
