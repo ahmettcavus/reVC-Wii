@@ -14,7 +14,7 @@ jobs:
         run: |
           apt-get update
           apt-get install -y --no-install-recommends git cmake
-          dkp-pacman -Sy --noconfirm --needed ppc-mpg123
+          ls "$DEVKITPRO/portlibs/ppc/lib" | grep -i mpg123 || echo "mpg123 NOT in image"
 
       - name: Checkout
         uses: actions/checkout@v4
